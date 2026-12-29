@@ -21,11 +21,9 @@ finally, this robot become able to solve a maze.
 ## Current status (to be updated):
 
 ### December 2026:
-Poor performance, but (after months of debugging) it works!!! 
-
-Real robot is assembled and tested with early versions of firmware.
-
-Current versions of firmware tested on virtual robot (Arduino with uploaded firmware connected to PC 
+Poor performance, but (after months of debugging) ### it works ### !!! 
+- Real robot is assembled and tested with early versions of firmware.
+- Current versions of firmware tested on virtual robot (Arduino with uploaded firmware connected to PC 
 via custom made serial ARQ protocol and controls virtual robot in virtual environment that runs on PC).
 
 For this moment robot can learn how to avoid walls or obstacles.
