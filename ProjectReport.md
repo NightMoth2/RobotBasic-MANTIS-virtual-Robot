@@ -127,5 +127,5 @@ Very useful to work with tabular data in any C++ project.
 https://github.com/NightMoth2/Dynamic-2D-Array-for-Arduino
 
 ### 7) Iterative virtual odometer for Arduino
-Very useful in a case when need to go through all combinations of some values
+Very useful in a case when need to go through all combinations of some values.
 https://github.com/NightMoth2/Iterative-odometer
