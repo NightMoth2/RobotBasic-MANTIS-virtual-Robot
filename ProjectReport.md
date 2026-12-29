@@ -1,131 +1,189 @@
-# Project Maze solving Arduino MANTIS robot with tiny Neural net
+# Project: Maze-Solving Arduino MANTIS Robot with a Tiny Neural Network
 
-Hello All
+Hello everyone,
 
-This post is to share and document my most nerdy and long-term hobby project so far. 
-I started this project in September 2025, and after almost one and half year its first iteration is finished now. 
-I'll post here updates if any.
+This post documents my longest-running and perhaps nerdiest hobby project so far. I started the project in September 2025, and the first iteration is finished after roughly a year and a half of work. I will update this post if the project progresses further.
 
-## Project description:
-This project is to build as minimalist (in terms of resources) as possible two-wheeled Arduino robot that can 
-autonomously learn how to escape a maze using its own on-board Arduino neural net.
-It is handmade DIY project for fun, I felt etching to do some basic robot intelligence project like this 
-by myself from scratch. I'm enjoying process no matter of outcome. 
- 
-## What I want to achieve:
-Real robot moves in a maze, giving random commands to its motors and randomly bumps at walls at the beginning. 
-But it has tiny neural net that runs on its MCU and it learns from sensors data after each collision. 
-And, after some time, this robot learns to predict which commands to motor will let it to avoid obstacles and, 
-finally, this robot become able to solve a maze.
+## Project Description
 
-## Current status (to be updated):
+The goal is to build, as resource-efficiently as possible, a two-wheeled Arduino robot that can learn autonomously to navigate a maze using a small neural network running on its onboard microcontroller.
 
-### December 2026:
-Poor performance, but (after months of debugging) ### it works ### !!! 
-- Real robot is assembled and tested with early versions of firmware.
-- Current versions of firmware tested on virtual robot (Arduino with uploaded firmware connected to PC 
-via custom made serial ARQ protocol and controls virtual robot in virtual environment that runs on PC).
+This is a handmade DIY project that I undertook to explore basic robotic intelligence from scratch. I am enjoying the process regardless of the final outcome.
 
-For this moment robot can learn how to avoid walls or obstacles.
-Result of experiments with virtual robot on PC controlled by Arduino:
--	When robot randomly generates commands to motors, it makes ~40% good moves.
--	When robot using its neural net to select commands to motors, after 1000 trainings 
-it stabilizes at making about 60-67% good moves.
+## What I Want to Achieve
 
-Final versions of software documented and criticized by GitHub's Copilot.
+Initially, the real robot will move randomly through a maze, issue motor commands, and repeatedly collide with walls. It is designed to learn from sensor data and collisions using a tiny onboard neural network. Over time, the network should predict motor commands that avoid obstacles and, eventually, help the robot solve a maze.
 
-Next steps/TODOs: 
--	Fix/improve software according to Copilot's recommendations;
--	Change setup to make the robot focused on how to find exit from a maze, not just on learning how to avoid walls or obstacles;
+The current implementation is focused on **obstacle avoidance**, not yet on reliably finding the exit of a complete maze.
 
-## PROJECT PARTS:
+## Current Status — To Be Updated
 
-### 1) Real robot:
+### December 2026
 
-[Here will picture of real robot] 
+The performance is still limited, but after months of debugging, **the system works**.
 
-Sensors: 4x IR bumper sensors (Left, Right, Forward, Top), 1x ultrasonic sensor mounted on servo that can rotate 180 degrees.
-Actuators: 2x DC motors (PWM controlled).
-Aux: Motor driver, Custom made power supply splitter to isolate motors and Arduino, 
-Custom made configurable current limiter for motors.
-MCU: Arduino Nano
-https://github.com/NightMoth2/MANTIS-Maze-solving-Arduino-robot-with-tiny-neural-net-Hardware
+- A real robot has been assembled and tested with early firmware versions.
+- Current firmware has been tested with the virtual robot: an Arduino running the controller firmware is connected to a PC through a custom serial protocol. The PC runs the RobotBASIC simulation and represents the robot and its environment.
 
-### 2) MANTIS Neural Network for Arduino
-Stand-alone tested on XOR, Iris and Wine data ?both classification and regression.
-It provides layer setup, forward propagation, back-propagation training, configurable activation 
-and loss functions and gradient clipping.
-Size of neural net with 9 inputs, 1 hidden layer (11 neurons) or 2 hidden layers (7 and 6 neurons) 
-and 1-4 output neurons is about 800-900 Bytes of Arduino's RAM.
-Below is example of performance comparison with KNIME neural network on Iris data:
+At present, the robot can learn to avoid walls and obstacles.
 
-[Here will be plot with learning curves for MANTIS and KNIME neural networks] 
+Experimental results with the Arduino-controlled virtual robot:
 
-Can be used independently in any other project.
-https://github.com/NightMoth2/MANTIS-Neural-Network-for-Arduino
+- With random motor commands, the robot makes approximately 40% successful moves.
+- After 1,000 training iterations, motor selection by the neural network stabilizes at roughly 60–67% successful moves.
 
-Spin-off project and system to test this neural network:
-https://github.com/NightMoth2/MANTIS-Master-and-Node-Tiny-Intelligent-System
+The final software versions have been reviewed and criticized with help from GitHub Copilot.
 
-### 3) Virtual robot and simulated environment:
-Used for testing and simulations. I used RobotBasic to program this virtual robot and virtual environment.
+### Next Steps and TODOs
 
-[Here will be screenshot of PC side RobotBasic virtual robot in virtual environment] 
+- Improve and fix the software based on the review.
+- Add a reward or target related to finding and reaching the maze exit, rather than only avoiding walls and obstacles.
+- Record longer experiments and compare repeated runs using the same initial conditions.
+- Publish clear hardware diagrams, wiring information, and test results.
+- Add photographs or videos of the physical robot and the virtual-robot experiments.
 
-Virtual robot's "Body" on PC side and "Brain" on Arduino side connected via custom made serial communication protocol. 
-Virtual robot sends virtual sensors data from PC to Arduino, and receives commands for virtual robot's motors from Arduino.
+## Project Parts
 
-This virtual robot has the same features and limitations as real Arduino robot. 
-So it not so useful for other purposes/other projects.
-https://github.com/NightMoth2/RobotBasic-MANTIS-virtual-Robot
+### 1. Real Robot
 
-### 4) Arduino robot program 
-The controller repeatedly moves the robot forward, detects obstacles, proposes a motor maneuver, evaluates the result, 
-and learns which maneuvers help the robot escape obstacles. 
-Main part of the Arduino code called "Brain" - it is something like interface between Robot's sensors, motors and neural net.
-This program can be used and scaled for bigger MCU or robot.
+[Add a photograph of the real robot here.] 
 
-[Here will be Arduino robot FSM diagramm and program flowcharts] 
+**Sensors:**
 
-Arduino program for virtual robot:
-https://github.com/NightMoth2/RobotBasic-MANTIS-virtual-Robot
+- 4 IR bumper sensors: left, right, forward, and top
+- 1 ultrasonic sensor mounted on a servo that rotates through 180 degrees
 
-Arduino program for real robot (outdated for this moment. It is assumed to be the same as for virtual 
-robot but use real sensors and actuators directly, not virtual via serial comm.):
-https://github.com/NightMoth2/MANTIS-Maze-solving-Arduino-robot-with-tiny-neural-net-Firmware-13
+**Actuators:**
 
-### 5) Serial communication protocol for Arduino with ARQ feature. 
-I'm using it to send data and commands between virtual robot and Arduino. 
+- 2 DC motors controlled by PWM
 
-[Here will be ARQ protocol FSM diagramms and program flowcharts] 
+**Auxiliary hardware:**
 
-It utilizes text-oriented frame format and Stop-and-Wait Automatic Repeat reQuest (ARQ): a sender waits 
-for an acknowledgment before advancing to the next frame, and retransmits when an acknowledgment is not received. 
-The sequence number alternates between 0 and 1 so a receiver can recognize and discard duplicate frames.
-A frame has the form [ sequence label type argument ]. 
-Communication between Master and Node looks something like this:
-- Master: [0T?] request the value identified by T;
-- Node: [1#@+] AKN, expect next frame sequence number = 1
-- Node: [0T@21.3] report 21.3 for T;
-- Master: [1#@+] AKN, expect next frame sequence number = 1
-- Master: [1P=75] set P to 75;
-- Node: [0#@+] AKN, expect next frame sequence number = 0
-- ... etc.
-  
-But this protocol is very slow if need to send tabular data. 
-For example, it needs 1-2 hours to send Iris or Wine Dataset from PC to Arduino's neural net
-for 20 epochs (and receive back predictions). 
-It is because in current implementation it sends tabular data cell by cell using three frames:
-row index, col index, data. Also there are at least three AKN handshake frames in between.
-(Need to add parser for strings and send data in comma separated strings in future).
+- Motor driver
+- Custom power-supply splitter to isolate the motors from the Arduino
+- Custom configurable motor current limiter
 
-Can be used in any other Arduino project were serial communication need.
-https://github.com/NightMoth2/Serial-ARQ-protocol-for-Arduino
+**Microcontroller:**
 
-### 6) Dynamic 2D Array for Arduino
-Very useful to work with tabular data in any C++ project.
-https://github.com/NightMoth2/Dynamic-2D-Array-for-Arduino
+- Arduino Nano
 
-### 7) Iterative virtual odometer for Arduino
-Very useful in a case when need to go through all combinations of some values.
-https://github.com/NightMoth2/Iterative-odometer
+Repository: <https://github.com/NightMoth2/MANTIS-Maze-solving-Arduino-robot-with-tiny-neural-net-Hardware>
+
+### 2. MANTIS Neural Network for Arduino
+
+The MANTIS neural-network implementation has been tested independently with XOR, Iris, and Wine datasets for both classification and regression tasks.
+
+It provides:
+
+- Configurable network-layer layouts
+- Forward propagation
+- Backpropagation training
+- Configurable activation and loss functions
+- Gradient clipping
+- Context-neuron support and EEPROM save/load support in the virtual-robot implementation
+
+A network with nine inputs, one hidden layer containing 11 neurons, or two hidden layers containing seven and six neurons, and one to four outputs uses approximately 800–900 bytes of Arduino RAM.
+
+The following learning-curve comparison will be added here:
+
+[Add a plot comparing MANTIS and KNIME neural-network performance on the Iris dataset.] 
+
+Repository: <https://github.com/NightMoth2/MANTIS-Neural-Network-for-Arduino>
+
+A spin-off project for testing the neural network is also available:
+
+<https://github.com/NightMoth2/MANTIS-Master-and-Node-Tiny-Intelligent-System>
+
+### 3. Virtual Robot and Simulated Environment
+
+The virtual robot and environment are used for testing and simulation. The PC-side implementation is written in RobotBASIC.
+
+[Add a screenshot of the RobotBASIC virtual robot and environment here.] 
+
+The simulated “body” runs on the PC, while the “brain” runs on the Arduino. The PC sends simulated sensor data to the Arduino and receives motor commands from it over the serial connection.
+
+The virtual robot uses the same communication protocol and control model as the physical robot, where practical. It is intended primarily for developing and testing this system rather than as a general-purpose robot simulator.
+
+Repository: <https://github.com/NightMoth2/RobotBasic-MANTIS-virtual-Robot>
+
+### 4. Arduino Robot Controller
+
+The controller repeatedly moves the robot forward, monitors for obstacles, proposes a motor maneuver, evaluates the result, and trains the neural network to associate sensor and motor conditions with a successful escape.
+
+The main Arduino control code is called the **Brain**. It acts as an interface between the robot's sensors, motor programs, and neural network. The implementation uses a learning finite-state-machine controller and can potentially be adapted for a larger microcontroller or a different robot.
+
+[Add the Arduino controller finite-state-machine diagram and program flowchart here.] 
+
+Arduino firmware for the virtual-robot configuration:
+
+<https://github.com/NightMoth2/RobotBasic-MANTIS-virtual-Robot>
+
+The firmware for the real robot is less current than the virtual-robot firmware. It is intended to use the same controller concepts, but it communicates directly with the physical sensors and actuators instead of using a serial link to a simulator:
+
+<https://github.com/NightMoth2/MANTIS-Maze-solving-Arduino-robot-with-tiny-neural-net-Firmware-13>
+
+### 5. Serial Communication Protocol with ARQ
+
+The protocol exchanges data and commands between the virtual robot and the Arduino.
+
+[Add the ARQ protocol finite-state-machine and program-flow diagrams here.] 
+
+The protocol uses a text-oriented frame format and a stop-and-wait Automatic Repeat reQuest (ARQ) mechanism. The sender waits for an acknowledgment before sending the next frame and retransmits if no acknowledgment is received. Sequence numbers alternate between 0 and 1, allowing the receiver to identify and discard duplicate frames.
+
+A frame has the following form:
+
+```text
+[sequence label type argument]
+```
+
+An example exchange looks like this:
+
+- Master: `[0T?]` — request the value identified by `T`
+- Node: `[1#@+]` — acknowledgment; expect the next frame to have sequence number 1
+- Node: `[0T@21.3]` — report `21.3` for `T`
+- Master: `[1#@+]` — acknowledgment; expect the next frame to have sequence number 1
+- Master: `[1P=75]` — set `P` to 75
+- Node: `[0#@+]` — acknowledgment; expect the next frame to have sequence number 0
+
+The protocol is currently slow when transferring tabular data. For example, sending the Iris or Wine dataset to the Arduino neural network for 20 epochs and receiving the predictions can take approximately one to two hours. This is partly because the current implementation sends each table cell using three frames: one for the row index, one for the column index, and one for the data value. There are also several acknowledgment frames in between.
+
+A future improvement is to parse comma-separated strings so that each row or block of data can be transmitted in fewer frames.
+
+The protocol may be useful for other Arduino projects that require serial communication:
+
+<https://github.com/NightMoth2/Serial-ARQ-protocol-for-Arduino>
+
+### 6. Dynamic 2D Array for Arduino
+
+This utility is useful for working with tabular data in C++ projects:
+
+<https://github.com/NightMoth2/Dynamic-2D-Array-for-Arduino>
+
+### 7. Iterative Virtual Odometer for Arduino
+
+This utility is useful whenever code must iterate through all combinations of a set of values:
+
+<https://github.com/NightMoth2/Iterative-odometer>
+
+## License
+
+The virtual-robot repository is licensed under the GNU General Public License v3. See <https://github.com/NightMoth2/RobotBasic-MANTIS-virtual-Robot/blob/main/LICENSE>.
+
+## Discussion Questions
+
+- Did any contributors find the 60–67% neural-network result difficult to reproduce? If so, what random seed or sensor/motor setup should be used?
+- Would a direct maze-exit reward or a separate navigation state machine be more effective for the next iteration?
+- Which lightweight Arduino-board/memory benchmark would be most useful for comparing this implementation with alternatives?
+
+## Publishing Recommendations
+
+The following additions would help readers understand and reproduce the project:
+
+1. **Replace the placeholders:** Add the robot photo, learning-curve plot, virtual-environment screenshot, controller diagram, and ARQ protocol diagrams.
+2. **Show the exact experiment method:** State how the 40% and 60–67% success rates were measured, including the number of trials, the randomization/seed strategy, episode length, success criterion, and repeated-run results.
+3. **Clarify the learning setup:** Document the network inputs and outputs, motor-program choices, training label, reward/outcome definition, training frequency, and whether the network is retrained or only evaluated after 1,000 iterations.
+4. **Distinguish obstacle avoidance from maze solving:** Keep the present 60–67% result separate from any future maze-exit goal so that readers do not interpret it as maze-completion performance.
+5. **Include a short reproduction guide:** List RobotBASIC/Arduino IDE versions, board settings, serial baud rate, required libraries, file upload order, and first successful test procedure.
+6. **Link the repository structure:** Explain that the PC simulation is in `RobotBasic PC virtual robot/`, the Arduino implementation is in `Arduino virtual robot control/RobotCar_01_20_RobotBasic/`, and the FSM diagrams are `FSM20.png` and `Virtual_Robot_20_FSM.png`.
+7. **Add source and baseline references:** Explain briefly how results compare with a random baseline or a hand-coded controller, and identify the main research or implementation references used for Elman/context networks and motor control.
+8. **Separate implementation progress from personal context:** Keep the final post concise for a forum audience by moving any very detailed debugging history into a separate technical article or repository critique.
