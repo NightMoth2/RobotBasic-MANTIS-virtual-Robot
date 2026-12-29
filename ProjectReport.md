@@ -4,6 +4,8 @@ Hello everyone,
 
 This post documents my longest-running and perhaps nerdiest hobby project so far. I started the project in September 2025, and the first iteration is finished after roughly a year and a half of work. I will update this post if the project progresses further.
 
+It is long-read...
+
 ## Project Description
 
 The goal is to build, as resource-efficiently as possible, a two-wheeled Arduino robot that can learn autonomously to navigate a maze using a small neural network running on its onboard microcontroller.
