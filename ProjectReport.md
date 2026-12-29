@@ -1,4 +1,4 @@
-#Project Maze solving Arduino MANTIS robot with tiny Neural net#
+#Project Maze solving Arduino MANTIS robot with tiny Neural net
 
 Hello All
 
@@ -8,12 +8,12 @@ This post is to share and document my most nerdy and long-term hobby project so 
 This project is to build as minimalistic (in terms of recourses) as possible two-wheeled Arduino robot that can autonomously learn how to escape a maze using its own on-board Arduino neural net.
 It is 揾andmade?DIY project for fun, I felt etching to do some basic robot intelligence project like this by myself from scratch. I抦 enjoying process no matter of outcome. 
  
-##What I want to achieve:## 
+##What I want to achieve:
 Real robot moves in a maze, giving random commands to its motors and randomly bumps at walls at the beginning. But it has tiny neural net that runs on its MCU and it learns from sensors data after each collision. And, after some time, this robot learns to predict which commands to motor will let it to avoid obstacles and, finally, this robot become able to solve a maze.
 
-##Current status (to be updated):## 
+##Current status (to be updated):
 
-###December 2026:###
+###December 2026:
 Poor performance, but (after months of debugging) it works!!! 
 Real robot is assembled and tested with early versions of firmware.
 Current versions of firmware tested on virtual robot (Arduino with uploaded firmware connected to PC via custom made serial ARQ protocol and controls virtual robot in virtual environment that runs on PC).
@@ -26,9 +26,9 @@ Next steps/TODOs:
 -	Fix/improve software according to Copilot抯 recommendations;
 -	Change setup to make the robot focused on how to find exit from a maze, not just on learning how to avoid walls or obstacles;
 
-##PROJECT PARTS:##
+##PROJECT PARTS:
 
-###1) Real robot:###
+###1) Real robot:
 
 [Here will picture of real robot] 
 
