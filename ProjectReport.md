@@ -2,9 +2,8 @@
 
 Hello everyone,
 
-This post documents my longest-running and perhaps nerdiest hobby project so far. I started the project in September 2025, and the first iteration is finished after roughly a year and a half of work. I will update this post if the project progresses further.
+This post is long-read, it documents my longest-running and perhaps nerdiest hobby project so far. I started the project in September 2025, and the first iteration is finished after roughly a year and a half of work. I will update this post if the project progresses further.
 
-It is long-read...
 
 ## Project Description
 
