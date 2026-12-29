@@ -15,13 +15,14 @@ This is a handmade DIY project that I undertook to explore basic robotic intelli
 
 Initially, the real robot will move randomly through a maze, issue motor commands, and repeatedly collide with walls. It is designed to learn from sensor data and collisions using a tiny onboard neural network. Over time, the network should predict motor commands that avoid obstacles and, eventually, help the robot solve a maze.
 
-The current implementation is focused on **obstacle avoidance**, not yet on reliably finding the exit of a complete maze.
 
 ## Current Status — To Be Updated
 
 ### December 2026
 
 The performance is still limited, but after months of debugging, **the system works**.
+
+The current implementation is focused on **obstacle avoidance**, not yet on reliably finding the exit of a complete maze.
 
 - A real robot has been assembled and tested with early firmware versions.
 - Current firmware has been tested with the virtual robot: an Arduino running the controller firmware is connected to a PC through a custom serial protocol. The PC runs the RobotBASIC simulation and represents the robot and its environment.
