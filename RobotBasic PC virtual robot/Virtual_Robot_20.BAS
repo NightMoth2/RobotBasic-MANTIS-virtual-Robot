@@ -1,3 +1,6 @@
+// Version 20.01 2026-12-30
+// - Context neuron 3 added
+//
 // Version 20 2026-12-04
 // Main update: trying to predict one binary target "Escaped" (did the robot escape an obstacle or not)
 // instead of trying to predict next sensors readings 
@@ -126,6 +129,7 @@ RBS_LBL_CN1 = "O"          // Label for context neurone 1
 RBS_LBL_CN2 = "P"          // Label for context neurone 2
 RBS_LBL_CLE_EST = "Q"      // Label for Class "Escaped" estimation
 RBS_LBL_CLE_RES = "R"      // Label for Class "Escaped" result
+RBS_LBL_CN3 = "S"          // Label for context neurone 3
 
 RBS_ARG_EXE = "A"          // Argument for robot command - execute motor program
 RBS_ARG_FWD = "B"          // Argument for robot command - go forward
@@ -310,7 +314,7 @@ STAT_session_mnvr_ticks_cnt = 0                     // counter, number of maneuv
 //nnlog_row_started = false         // flag to indicate that a new row has been started
 nnlog_row_idx = 0                   // idx of current row to save data
 nnlog_rows_cnt = 5000               // number of rows
-nnlog_cols_cnt = 24                 // number of columns
+nnlog_cols_cnt = 25                 // number of columns
 Dim NN_Log_Tbl[nnlog_rows_cnt,nnlog_cols_cnt]
 // Columns indexes and definitions:
 nnlog_col_timestamp = 0             // column to save filename datastamp
@@ -342,6 +346,7 @@ nnlog_col_posY_ini = 20             // Robot position on terminal screen coordin
 nnlog_col_hdir_ini = 21             // degrees, Robot heading direction (0-359) 0= North.
 nnlog_col_cn1_ini = 22              // value of context neuron 1
 nnlog_col_cn2_ini = 23              // value of context neuron 2
+nnlog_col_cn3_ini = 24              // value of context neuron 2
 
 // First row initialisation
 
@@ -1684,8 +1689,23 @@ Sub RBT_execQuery()
         else
             // do nothing
         endif       
-    // End _RBS_LBL_CN1
-    
+    // End _RBS_LBL_CN2
+
+
+    // CONTEXT NEURONE #3                  
+    elseif _RBS_parsed_lbl == _RBS_LBL_CN3
+        // Check command type
+        if _RBS_parsed_type == _RBS_TYPE_GET
+            // do nothing
+        elseif _RBS_parsed_type == _RBS_TYPE_SET
+            // do nothing
+        elseif _RBS_parsed_type == _RBS_TYPE_AT
+            // Save received value to LOG table
+            NN_Log_Tbl[_nnlog_row_idx,_nnlog_col_cn3_ini] = ToNumber(_RBS_parsed_arg_str) 
+        else
+            // do nothing
+        endif       
+    // End _RBS_LBL_CN2
     
    
     
