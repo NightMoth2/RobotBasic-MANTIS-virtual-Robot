@@ -1,4 +1,14 @@
 /* 
+Robot Car Ver.20.1 (2027-01-02)
+1) Added BangBang custom motor programm
+2) FSM changes: NN_UPD_ESTIMATION_FOR_MPSEL moved after NN_UPD_INPUT_DATA_ACTUAL_MWT:  
+   - now logged NN prediction for actual motor working time. not for selected (learning curves will be correct)
+   - estimation for "Moving forward" command with actual motor working time also will be logged.
+   Problem, not sure which way is better: 
+   - Before (Ver. 20) this change, NN prediction was based on proposed motor working time, but NN training was based on actual motor working time.
+   - Now (Ver. 20.1) NN prediction and training both based on actual motor working time, but estimation of motor program selector is not logged.
+   - NN trained using actual motor working time as input, the same as before 
+
 Robot Car Ver.20 (2026-12-02)
 Main update: trying to predict one binary target "Escaped" (did the robot escape an obstacle or not)
 instead of trying to predict the next sensor readings
@@ -707,6 +717,16 @@ void udef_generateCustomMotProg(){
   // How to use:
   // 1) Set motor program parameters in table MPSEL[][].
   // 2) Done
+
+  // Ver. 20.1
+  // Bang-Bang program, with 1/20th random programm (to avoid repeating trajectories cycles)
+  if(random(20) == 0){
+    Robo_Brain.generateRandomMotProg();
+    Robo_Brain.copyMpgenToMpsel();   
+  }
+  else{
+    makeBangBangMotprog();     
+  }
 }
 
 
@@ -964,6 +984,438 @@ void rbt_takeARestIfNeed(){
         break;
       }
     }
+}
+
+
+// ------------------------------------------------------------------------------------------------------------
+void makeBangBangMotprog(){
+
+  // All possible combinations of IR and US sensors obstacle detections
+  //DIGIT | IR L | IR R | IR F | US L | US R | US F | Correction | Comment | Motor Program
+  //0 0 0 0 0 0 0   Free path FW
+  //1 0 0 0 0 0 1   F obstacle detected Turn L/R 90 deg
+  //2 0 0 0 0 1 0   R obstacle detected FW
+  //3 0 0 0 0 1 1   F/R obstacles detected  Turn L 90 deg
+  //4 0 0 0 1 0 0   L obstacle detected FW
+  //5 0 0 0 1 0 1   F/L obstacles detected  Turn R 90 deg
+  //6 0 0 0 1 1 0   L/R obstacles detected  FW
+  //7 0 0 0 1 1 1   F/L/R obstacles detected  Turn L/R 180 deg
+  //8 0 0 1 0 0 0 9 F obstacle bumped but NOT detected  Turn L/R 90 deg + BW
+  //9 0 0 1 0 0 1   F obstacle bumped AND detected  Turn L/R 90 deg + BW
+  //10  0 0 1 0 1 0 11  F obstacle bumped but NOT detected, also detected R Turn L 90 deg + BW
+  //11  0 0 1 0 1 1   F obstacle bumped AND detected, also detected R Turn L 90 deg + BW
+  //12  0 0 1 1 0 0 13  F obstacle bumped but NOT detected, also detected L Turn R 90 deg + BW
+  //13  0 0 1 1 0 1   F obstacle bumped AND detected, also detected L Turn R 90 deg + BW
+  //14  0 0 1 1 1 0 15  F obstacle bumped but NOT detected, also detected L/R Turn L/R 90 deg + BW
+  //15  0 0 1 1 1 1   F obstacle bumped AND detected, also detected L/R Turn L/R 90 deg + BW
+  //16  0 1 0 0 0 0 18  R obstacle bumped but NOT detected  Turn L 18 deg
+  //17  0 1 0 0 0 1 19  R obstacle bumped but NOT detected, also detected F Turn L 90 deg
+  //18  0 1 0 0 1 0   R obstacle bumped AND detected  Turn L 18 deg
+  //19  0 1 0 0 1 1   R obstacle bumped AND detected, also detected F Turn L 90 deg
+  //20  0 1 0 1 0 0 22  R obstacle bumped but NOT detected, also detected L Turn L 18 deg
+  //21  0 1 0 1 0 1 23  R obstacle bumped but NOT detected, also detected F/L Turn L 162 deg
+  //22  0 1 0 1 1 0   R obstacle bumped AND detected, also detected L Turn L 18 deg
+  //23  0 1 0 1 1 1   R obstacle bumped AND detected, also detected F/L Turn L 162 deg
+  //24  0 1 1 0 0 0 27  F/R obstacles bumped but NOT detected Turn R 90 deg + BW
+  //25  0 1 1 0 0 1 27  F/R obstacles bumped but NOT detected R Turn R 90 deg + BW
+  //26  0 1 1 0 1 0 27  F/R obstacles bumped but NOT detected F Turn R 90 deg + BW
+  //27  0 1 1 0 1 1   F/R obstacles bumped AND detected Turn R 90 deg + BW
+  //28  0 1 1 1 0 0 31  F/R obstacles bumped but NOT detected, also detected L  Turn R 90 deg + BW
+  //29  0 1 1 1 0 1 31  F/R obstacles bumped but NOT detected R, also detected L  Turn R 90 deg + BW
+  //30  0 1 1 1 1 0 31  F/R obstacles bumped but NOT detected F, also detected L  Turn R 90 deg + BW
+  //31  0 1 1 1 1 1   F/R obstacles bumped AND detected, also detected L  Turn R 90 deg + BW
+  //32  1 0 0 0 0 0 36  L obstacle bumped but NOT detected  Turn R 18 deg
+  //33  1 0 0 0 0 1 37  L obstacle bumped but NOT detected, also detected F Turn R 90 deg
+  //34  1 0 0 0 1 0 38  L obstacle bumped but NOT detected, also detected R Turn R 18 deg
+  //35  1 0 0 0 1 1 39  L obstacle bumped but NOT detected, also detected F/R Turn R 162 deg
+  //36  1 0 0 1 0 0   L obstacle bumped AND detected  Turn R 18 deg
+  //37  1 0 0 1 0 1   L obstacle bumped AND detected, also detected F Turn R 90 deg
+  //38  1 0 0 1 1 0   L obstacle bumped AND detected, also detected R Turn R 18 deg
+  //39  1 0 0 1 1 1   L obstacle bumped AND detected, also detected F/R Turn R 162 deg
+  //40  1 0 1 0 0 0 45  F/L bumped but NOT detected Turn L 90 deg + BW
+  //41  1 0 1 0 0 1 45  F/L bumped but NOT detected L Turn L 90 deg + BW
+  //42  1 0 1 0 1 0 47  F/L bumped but NOT detected, also detected R  Turn L 90 deg + BW
+  //43  1 0 1 0 1 1 47  F/L bumped but NOT detected L, also detected R  Turn L 90 deg + BW
+  //44  1 0 1 1 0 0 45  F/L bumped but NOT detected F Turn L 90 deg + BW
+  //45  1 0 1 1 0 1   F/L bumped AND detected Turn L 90 deg + BW
+  //46  1 0 1 1 1 0 47  F/L bumped but NOT detected F, also detected R  Turn L 90 deg + BW
+  //47  1 0 1 1 1 1   F/L bumped AND detected, also detected R  Turn L 90 deg + BW
+  //48  1 1 0 0 0 0 54  L/R bumped but NOT detected Turn L/R 90 deg + BW (Long)
+  //49  1 1 0 0 0 1 55  L/R bumped but NOT detected, also detected F  Turn L/R 90 deg + BW (Long)
+  //50  1 1 0 0 1 0 54  L/R bumped but NOT detected L Turn L/R 90 deg + BW (Long)
+  //51  1 1 0 0 1 1 55  L/R bumped but NOT detected L, also detected F  Turn L/R 90 deg + BW (Long)
+  //52  1 1 0 1 0 0 54  L/R bumped but NOT detected R Turn L/R 90 deg + BW (Long)
+  //53  1 1 0 1 0 1 55  L/R bumped but NOT detected R, also detected F  Turn L/R 90 deg + BW (Long)
+  //54  1 1 0 1 1 0   L/R bumped AND detected Turn L/R 90 deg + BW (Long)
+  //55  1 1 0 1 1 1   L/R bumped AND detected, also detected F  Turn L/R 90 deg + BW (Long)
+  //56  1 1 1 0 0 0 63  F/L/R/ bumped but NOT detected  BW
+  //57  1 1 1 0 0 1 63  F/L/R/ bumped but NOT detected L/R  BW
+  //58  1 1 1 0 1 0 63  F/L/R/ bumped but NOT detected L/F  BW
+  //59  1 1 1 0 1 1 63  F/L/R/ bumped but NOT detected L  BW
+  //60  1 1 1 1 0 0 63  F/L/R/ bumped but NOT detected F/R  BW
+  //61  1 1 1 1 0 1 63  F/L/R/ bumped but NOT detected R  BW
+  //62  1 1 1 1 1 0 63  F/L/R/ bumped but NOT detected F  BW
+  //63  1 1 1 1 1 1   F/L/R/ bumped AND detected  BW
+
+
+  // BB in for Arduino bumper bitmap
+  //BB in  |IR L|IR R|IR F|US L|US R|US F| Arduino bumper bitmap
+  //0         0 0 0 0 0 0       0
+  //8         0 0 1 0 0 0       3      
+  //16        0 1 0 0 0 0       4
+  //24        0 1 1 0 0 0       7
+  //32        1 0 0 0 0 0       8
+  //40        1 0 1 0 0 0       11
+  //48        1 1 0 0 0 0       12
+  //56        1 1 1 0 0 0       15
+
+  // Calcs
+  // Arduino IRB = 0 => BB mum +0
+  // Arduino IRB = 3 => BB mum +8     IR F
+  // Arduino IRB = 4 => BB mum +16    IR R
+  // Arduino IRB = 7 => BB mum +24    IR RF
+  // Arduino IRB = 8 => BB mum +32    IR L
+  // Arduino IRB = 11 => BB mum +40   IR LF
+  // Arduino IRB = 12 => BB mum +48   IR LR
+  // Arduino IRB = 15 => BB mum +56   IR LRF
+  // [USF < threshold] => BB num +1     US F
+  // [USL < threshold] => BB num +4     US L
+  // [USR < threshold] => BB num +2     US R
+
+  // Calculate BangBang number
+  int bb_num = 0;
+
+  // Check Robot's IR bitmap
+  switch((int)S[s_row_irb][BRN_S_COL_REC]){
+
+    case 0:{
+      // do nothing
+      break;
+    }
+
+    case 3:{
+      bb_num += 8;
+      break;
+    }
+
+    case 4:{
+      bb_num += 16;
+      break;
+    }
+
+    case 7:{
+      bb_num += 24;
+      break;
+    }
+
+    case 8:{
+      bb_num += 32;
+      break;
+    }
+
+    case 11:{
+      bb_num += 40;
+      break;
+    }
+
+    case 12:{
+      bb_num += 48;
+      break;
+    }
+
+    case 15:{
+      bb_num += 56;
+      break;
+    }
+
+    default:{
+      // do nothing
+      break;
+    }    
+  } // End switch Robots IR bitmap
+
+  // Check USF
+  if(S[s_row_usf][BRN_S_COL_REC] >= S[s_row_usf][BRN_S_COL_LBD] && S[s_row_usf][BRN_S_COL_REC] <= S[s_row_usf][BRN_S_COL_UBD]){
+    // all is OK
+  }
+  else{
+    bb_num += 1;
+  }
+
+  // Check USL
+  if(S[s_row_usl][BRN_S_COL_REC] >= S[s_row_usl][BRN_S_COL_LBD] && S[s_row_usl][BRN_S_COL_REC] <= S[s_row_usl][BRN_S_COL_UBD]){
+    // all is OK
+  }
+  else{
+    bb_num += 4;
+  }
+
+  // Check USR
+  if(S[s_row_usr][BRN_S_COL_REC] >= S[s_row_usr][BRN_S_COL_LBD] && S[s_row_usr][BRN_S_COL_REC] <= S[s_row_usr][BRN_S_COL_UBD]){
+    // all is OK
+  }
+  else{
+    bb_num += 2;
+  }
+
+
+  // Select motor programm
+  switch(bb_num){
+
+    // move: BW
+    // --------
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 61:
+    case 62:
+    case 63:{
+
+      // move: BW
+      Robo_Brain.setelMpsel(-250, m_row_lms, 0);
+      Robo_Brain.setelMpsel(-250, m_row_rms, 0);
+      Robo_Brain.setelMpsel(750, m_row_mwt, 0);   
+      break;
+    }
+
+
+    // move: FW
+    // --------
+    case 0:
+    case 2:
+    case 4:
+    case 6:{
+
+      // move: FW
+      Robo_Brain.setelMpsel(250, m_row_lms, 0);
+      Robo_Brain.setelMpsel(250, m_row_rms, 0);
+      Robo_Brain.setelMpsel(750, m_row_mwt, 0);        
+      break;
+    }
+
+
+    // Turn L 162 deg
+    // --------------
+    case 21:
+    case 23:{
+
+      // Turn L 162 deg
+      Robo_Brain.setelMpsel(-150, m_row_lms, 0);
+      Robo_Brain.setelMpsel(150, m_row_rms, 0);
+      Robo_Brain.setelMpsel(750, m_row_mwt, 0);       
+      break;
+    }
+
+
+    // Turn L 18 deg
+    // -------------
+    case 16:
+    case 18:
+    case 20:
+    case 22:{
+
+      // Turn L 18 deg
+      Robo_Brain.setelMpsel(-50, m_row_lms, 0);
+      Robo_Brain.setelMpsel(50, m_row_rms, 0);
+      Robo_Brain.setelMpsel(250, m_row_mwt, 0);        
+      break;
+    }
+
+
+    // Turn L 90 deg
+    // -------------
+    case 3:
+    case 17:
+    case 19:{
+
+      // Turn L 90 deg
+      Robo_Brain.setelMpsel(-250, m_row_lms, 0);
+      Robo_Brain.setelMpsel(250, m_row_rms, 0);
+      Robo_Brain.setelMpsel(250, m_row_mwt, 0);      
+      break;
+    }
+
+
+    // Turn L 90 deg + BW
+    // ------------------
+    case 10:
+    case 11:
+    case 40:
+    case 41:
+    case 42:
+    case 43:
+    case 44:
+    case 45:
+    case 46:
+    case 47:{
+
+      // Turn L 90 deg + BW
+      Robo_Brain.setelMpsel(-200, m_row_lms, 0);
+      Robo_Brain.setelMpsel(50, m_row_rms, 0);
+      Robo_Brain.setelMpsel(500, m_row_mwt, 0);        
+      break;
+    }
+
+
+    // Turn R 162 deg
+    // --------------
+    case 35:
+    case 39:{
+
+      // Turn R 162 deg
+      Robo_Brain.setelMpsel(150, m_row_lms, 0);
+      Robo_Brain.setelMpsel(-150, m_row_rms, 0);
+      Robo_Brain.setelMpsel(750, m_row_mwt, 0);        
+      break;
+    }
+
+
+    // Turn R 18 deg
+    // -------------
+    case 32:
+    case 34:
+    case 36:
+    case 38:{
+
+      // Turn R 18 deg
+      Robo_Brain.setelMpsel(50, m_row_lms, 0);
+      Robo_Brain.setelMpsel(-50, m_row_rms, 0);
+      Robo_Brain.setelMpsel(250, m_row_mwt, 0);       
+      break;
+    }
+
+
+    // Turn R 90 deg
+    // -------------
+    case 5:
+    case 33:
+    case 37:{
+
+      // Turn R 90 deg
+      Robo_Brain.setelMpsel(250, m_row_lms, 0);
+      Robo_Brain.setelMpsel(-250, m_row_rms, 0);
+      Robo_Brain.setelMpsel(250, m_row_mwt, 0);        
+      break;
+    } 
+
+
+    // Turn R 90 deg + BW
+    // ------------------
+    case 12:
+    case 13:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:{
+
+      // Turn R 90 deg + BW
+      Robo_Brain.setelMpsel(50, m_row_lms, 0);
+      Robo_Brain.setelMpsel(-200, m_row_rms, 0);
+      Robo_Brain.setelMpsel(500, m_row_mwt, 0);       
+      break;
+    }   
+
+
+    // Turn L/R 180 deg
+    // ----------------
+    case 7:{
+
+      // Turn L/R 180 deg
+      if(random(2) > 0){
+        Robo_Brain.setelMpsel(-250, m_row_lms, 0);
+        Robo_Brain.setelMpsel(250, m_row_rms, 0);
+        Robo_Brain.setelMpsel(500, m_row_mwt, 0);         
+      }
+      else{
+        Robo_Brain.setelMpsel(250, m_row_lms, 0);
+        Robo_Brain.setelMpsel(-250, m_row_rms, 0);
+        Robo_Brain.setelMpsel(500, m_row_mwt, 0);           
+      }
+      break;
+    }
+
+
+    // Turn L/R 90 deg
+    // ----------------
+    case 1:{
+
+      // Turn L/R 90 deg
+      if(random(2) > 0){
+        Robo_Brain.setelMpsel(-250, m_row_lms, 0);
+        Robo_Brain.setelMpsel(250, m_row_rms, 0);
+        Robo_Brain.setelMpsel(250, m_row_mwt, 0);         
+      }
+      else{
+        Robo_Brain.setelMpsel(250, m_row_lms, 0);
+        Robo_Brain.setelMpsel(-250, m_row_rms, 0);
+        Robo_Brain.setelMpsel(250, m_row_mwt, 0);           
+      }      
+      break;
+    }
+
+
+    // Turn L/R 90 deg + BW
+    // --------------------
+    case 8:
+    case 9:
+    case 14:
+    case 15:{
+
+      // Turn L/R 90 deg + BW
+      // Turn L/R 90 deg
+      if(random(2) > 0){
+        Robo_Brain.setelMpsel(-200, m_row_lms, 0);
+        Robo_Brain.setelMpsel(50, m_row_rms, 0);
+        Robo_Brain.setelMpsel(500, m_row_mwt, 0);       
+      }
+      else{
+        Robo_Brain.setelMpsel(50, m_row_lms, 0);
+        Robo_Brain.setelMpsel(-200, m_row_rms, 0);
+        Robo_Brain.setelMpsel(500, m_row_mwt, 0);                 
+      }          
+      break;
+    }    
+
+
+    // Turn L/R 90 deg + BW (Long ark)
+    // -------------------------------
+    case 48:
+    case 49:
+    case 50:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:{
+
+      // Turn L/R 90 deg + BW (Long ark)
+      if(random(2) > 0){
+        Robo_Brain.setelMpsel(-250, m_row_lms, 0);
+        Robo_Brain.setelMpsel(-200, m_row_rms, 0);
+        Robo_Brain.setelMpsel(750, m_row_mwt, 0);       
+      }
+      else{
+        Robo_Brain.setelMpsel(-200, m_row_lms, 0);
+        Robo_Brain.setelMpsel(-250, m_row_rms, 0);
+        Robo_Brain.setelMpsel(750, m_row_mwt, 0);                 
+      }         
+      break;
+    } 
+
+
+    // default
+    default:{
+
+      break;
+    }    
+  } // end switch bb_num
+  
 }
 
 
@@ -1752,7 +2204,9 @@ if(isStarted){
       #endif
 
       // Next state
-      robo_state = EVADE_MANEUVER_UPD_PROGRESS;
+      // robo_state = EVADE_MANEUVER_UPD_PROGRESS;
+      // Ver 20.1
+      robo_state = NN_UPD_TARGET_DATA_SENSORS;
      
       break;
     }
@@ -1777,7 +2231,9 @@ if(isStarted){
       #endif
      
       // Next state
-      robo_state = NN_UPD_TARGET_DATA_SENSORS;  
+      //robo_state = NN_UPD_TARGET_DATA_SENSORS;
+      // Ver 20.1
+      robo_state = NN_UPD_ESTIMATION_FOR_MPSEL;  
 
       break;
     }
@@ -1802,7 +2258,9 @@ if(isStarted){
       #endif
       
       // Next state
-      robo_state = NN_UPD_ESTIMATION_FOR_MPSEL;
+      //robo_state = NN_UPD_ESTIMATION_FOR_MPSEL;
+      // Ver 20.1
+      robo_state = EVADE_MANEUVER_UPD_PROGRESS;
 
       break;
     }
